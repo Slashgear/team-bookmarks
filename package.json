@@ -4,22 +4,22 @@
   "description": "A lightweight open source web app to manage and share team bookmarks via YAML files.",
   "keywords": [
     "bookmarks",
-    "team",
-    "yaml",
     "cli",
-    "self-hosted",
+    "devtools",
     "open-source",
-    "devtools"
+    "self-hosted",
+    "team",
+    "yaml"
   ],
-  "author": "Antoine CARON <slashgear_@outlook.com>",
-  "license": "MIT",
   "homepage": "https://github.com/Slashgear/team-bookmarks#readme",
+  "bugs": {
+    "url": "https://github.com/Slashgear/team-bookmarks/issues"
+  },
+  "license": "MIT",
+  "author": "Antoine CARON <slashgear_@outlook.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Slashgear/team-bookmarks.git"
-  },
-  "bugs": {
-    "url": "https://github.com/Slashgear/team-bookmarks/issues"
   },
   "bin": {
     "team-bookmarks": "./dist/cli.js"
