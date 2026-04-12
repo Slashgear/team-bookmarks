@@ -6,11 +6,14 @@ export interface BookmarkLink {
 export interface BookmarkFolder {
   id: string;
   name: string;
-  links: BookmarkLink[];
-  folders: BookmarkFolder[];
+  children: Array<BookmarkLink | BookmarkFolder>;
 }
 
 export interface BookmarkFile {
   name: string;
   folders: BookmarkFolder[];
+}
+
+export function isFolder(child: BookmarkLink | BookmarkFolder): child is BookmarkFolder {
+  return "id" in child;
 }

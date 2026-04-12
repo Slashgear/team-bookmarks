@@ -1,6 +1,6 @@
 # Deploy on Scaleway Serverless Containers
 
-This guide walks you through deploying Team Bookmarks on [Scaleway Serverless Containers](https://www.scaleway.com/en/serverless-containers/). The app is a stateless Docker image — no database, no persistent storage — which makes serverless containers a perfect fit.
+This guide walks you through deploying Team Bookmarks on [Scaleway Serverless Containers](https://www.scaleway.com/en/serverless-containers/). The app is a stateless Docker image (no database, no persistent storage) which makes serverless containers a perfect fit.
 
 ## Prerequisites
 
@@ -136,6 +136,6 @@ Then add this job to your release workflow:
 
 ## Notes
 
-- The `PORT` environment variable is automatically injected by Scaleway — the app reads it natively.
+- The `PORT` environment variable is automatically injected by Scaleway, the app reads it natively.
 - HTTPS is provided automatically, which means the `Strict-Transport-Security` header is fully effective.
 - With `min-scale=0`, cold starts are ~1–2 seconds. Set `min-scale=1` if you want instant response times.

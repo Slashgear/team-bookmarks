@@ -1,5 +1,6 @@
 import { triggerDownload } from "../utils/download.ts";
 import type { BookmarkFile, BookmarkFolder, BookmarkLink } from "../types.ts";
+import { isFolder } from "../types.ts";
 
 // --- NETSCAPE Bookmark HTML ---
 
@@ -8,11 +9,12 @@ function folderToNetscape(folder: BookmarkFolder, indent: number): string {
   const now = Math.floor(Date.now() / 1000);
   let out = `${pad}<DT><H3 ADD_DATE="${now}">${escapeHtml(folder.name)}</H3>\n`;
   out += `${pad}<DL><p>\n`;
-  for (const link of folder.links) {
-    out += linkToNetscape(link, indent + 1);
-  }
-  for (const sub of folder.folders) {
-    out += folderToNetscape(sub, indent + 1);
+  for (const child of folder.children) {
+    if (isFolder(child)) {
+      out += folderToNetscape(child, indent + 1);
+    } else {
+      out += linkToNetscape(child, indent + 1);
+    }
   }
   out += `${pad}</DL><p>\n`;
   return out;
@@ -48,13 +50,15 @@ export function buildNetscape(file: BookmarkFile): string {
 
 // --- JSON ---
 
-export function buildJson(file: BookmarkFile): string {
-  const strip = (folder: BookmarkFolder): object => ({
+function stripFolder(folder: BookmarkFolder): object {
+  return {
     name: folder.name,
-    links: folder.links,
-    folders: folder.folders.map(strip),
-  });
-  return JSON.stringify({ name: file.name, folders: file.folders.map(strip) }, null, 2);
+    children: folder.children.map((c) => (isFolder(c) ? stripFolder(c) : c)),
+  };
+}
+
+export function buildJson(file: BookmarkFile): string {
+  return JSON.stringify({ name: file.name, folders: file.folders.map(stripFolder) }, null, 2);
 }
 
 // --- Download triggers ---
@@ -63,8 +67,22 @@ export async function downloadYaml(file: BookmarkFile): Promise<void> {
   const { serializeYaml } = await import("./yaml.ts");
   const appUrl = window.location.origin + window.location.pathname;
   const header =
-    `# Team Bookmarks — to edit this file, open it in the app: ${appUrl}\n` +
-    `# yaml-language-server: $schema=${appUrl}schema.json\n\n`;
+    `# ─────────────────────────────────────────────────────────────\n` +
+    `#  Team Bookmarks: ${file.name}\n` +
+    `#  Commit this file to share bookmarks with your team.\n` +
+    `# ─────────────────────────────────────────────────────────────\n` +
+    `#\n` +
+    `# Edit in browser: ${appUrl}\n` +
+    `# yaml-language-server: $schema=${appUrl}schema.json\n` +
+    `#\n` +
+    `# Useful commands:\n` +
+    `#   npx @slashgear/team-bookmarks export bookmarks.yml          # → bookmarks.html\n` +
+    `#   npx @slashgear/team-bookmarks export bookmarks.yml --json   # → bookmarks.json\n` +
+    `#   npx @slashgear/team-bookmarks init "My Team"                # create a fresh file\n` +
+    `#\n` +
+    `# Edit with an AI agent (opencode, claude, cursor…):\n` +
+    `#   skill: edit-bookmarks — add a link to Figma in the Design folder\n` +
+    `# ─────────────────────────────────────────────────────────────\n\n`;
   triggerDownload(header + serializeYaml(file), "bookmarks.yml", "text/yaml;charset=utf-8");
 }
 

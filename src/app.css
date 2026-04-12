@@ -220,6 +220,42 @@ input[type="url"]:focus {
   padding-right: 0.1rem;
 }
 
+/* --- Drag & drop --- */
+.sortable-item {
+  border-top: 2px solid transparent;
+  transition: border-color 0.1s;
+}
+
+.sortable-item.drag-over {
+  border-top-color: var(--primary);
+}
+
+.sortable-item.dragging {
+  opacity: 0.4;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.12s;
+  flex-shrink: 0;
+  line-height: 1;
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.folder-summary:hover .drag-handle,
+.folder-summary:focus-within .drag-handle,
+.link-row:hover .drag-handle,
+.link-row:focus-within .drag-handle {
+  opacity: 1;
+}
+
 /* --- Folder --- */
 .folder {
   background: var(--surface);
@@ -316,6 +352,11 @@ details[open] > .folder-summary {
 
 .link-row:hover {
   background: var(--surface-hover);
+}
+
+button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 .link-row a {
@@ -422,9 +463,17 @@ details[open] > .folder-summary {
 .welcome-tagline {
   color: var(--text-muted);
   max-width: 52ch;
-  margin: 0 auto;
+  margin: 0 auto 1rem;
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+.welcome-problem {
+  color: var(--text-muted);
+  max-width: 60ch;
+  margin: 0 auto;
+  font-size: 0.9375rem;
+  line-height: 1.7;
 }
 
 .welcome h2 {
@@ -433,6 +482,135 @@ details[open] > .folder-summary {
   margin-bottom: 1.25rem;
   color: rgba(255 255 255 / 0.9);
   letter-spacing: -0.02em;
+}
+
+/* Two ways section */
+.welcome-modes {
+  margin-bottom: 3rem;
+}
+
+.modes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.mode-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: border-color 0.15s;
+}
+
+.mode-card:hover {
+  border-color: rgba(124 58 237 / 0.35);
+}
+
+.mode-card--dev {
+  background: rgba(124 58 237 / 0.06);
+  border-color: rgba(124 58 237 / 0.25);
+}
+
+.mode-card--dev:hover {
+  border-color: rgba(124 58 237 / 0.5);
+}
+
+.mode-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mode-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.mode-card-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.2rem;
+}
+
+.mode-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--surface-active);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+}
+
+.mode-badge--dev {
+  background: rgba(124 58 237 / 0.2);
+  color: #a78bfa;
+  border-color: rgba(124 58 237 / 0.4);
+}
+
+.mode-card > p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.mode-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+
+.mode-features li {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.mode-features li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.code-block {
+  background: rgba(0 0 0 / 0.35);
+  border: 1px solid rgba(124 58 237 / 0.25);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.code-block code {
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  font-size: 0.8rem;
+  color: #c4b5fd;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  white-space: pre;
+  line-height: 1.7;
+}
+
+.mode-compat {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+  margin: 0;
 }
 
 /* How it works */
@@ -758,6 +936,12 @@ details[open] > .folder-summary {
 }
 
 /* --- Responsive --- */
+@media (max-width: 700px) {
+  .modes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
   .add-link-form,
   .link-row--editing {

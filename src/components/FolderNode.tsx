@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import type { BookmarkFolder, BookmarkLink } from "../types.ts";
+import { isFolder } from "../types.ts";
 import { LinkRow } from "./LinkRow.tsx";
 
 interface Props {
@@ -8,8 +9,11 @@ interface Props {
   onRenameFolder: (folderId: string, name: string) => void;
   onRemoveFolder: (folderId: string) => void;
   onAddLink: (folderId: string, link: BookmarkLink) => void;
-  onUpdateLink: (folderId: string, index: number, link: BookmarkLink) => void;
-  onRemoveLink: (folderId: string, index: number) => void;
+  onUpdateLink: (folderId: string, childIndex: number, link: BookmarkLink) => void;
+  onRemoveChild: (folderId: string, childIndex: number) => void;
+  onMoveChild: (folderId: string, from: number, to: number) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
 export function FolderNode({
@@ -19,13 +23,20 @@ export function FolderNode({
   onRemoveFolder,
   onAddLink,
   onUpdateLink,
-  onRemoveLink,
+  onRemoveChild,
+  onMoveChild,
+  onMoveUp,
+  onMoveDown,
 }: Props) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(folder.name);
   const [addingLink, setAddingLink] = useState(false);
   const [newLinkLabel, setNewLinkLabel] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
+
+  // Single drag state for all children (links and folders are interleaved)
+  const [childDrag, setChildDrag] = useState<number | null>(null);
+  const [childDrop, setChildDrop] = useState<number | null>(null);
 
   function submitRename(e: Event) {
     e.preventDefault();
@@ -45,9 +56,23 @@ export function FolderNode({
     }
   }
 
+  function handleChildDrop(toIdx: number) {
+    if (childDrag !== null && childDrag !== toIdx) {
+      onMoveChild(folder.id, childDrag, toIdx);
+    }
+    setChildDrag(null);
+    setChildDrop(null);
+  }
+
+  const total = folder.children.length;
+
   return (
     <details class="folder" open>
       <summary class="folder-summary">
+        <span class="drag-handle" aria-hidden="true">
+          ⠿
+        </span>
+
         {isRenaming ? (
           <form class="inline-form" onSubmit={submitRename}>
             <input
@@ -70,6 +95,28 @@ export function FolderNode({
         )}
 
         <span class="folder-actions" role="group" aria-label={`Actions for ${folder.name}`}>
+          <button
+            type="button"
+            aria-label={`Move ${folder.name} up`}
+            disabled={!onMoveUp}
+            onClick={(e) => {
+              e.preventDefault();
+              onMoveUp?.();
+            }}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            aria-label={`Move ${folder.name} down`}
+            disabled={!onMoveDown}
+            onClick={(e) => {
+              e.preventDefault();
+              onMoveDown?.();
+            }}
+          >
+            ↓
+          </button>
           <button
             type="button"
             aria-label={`Rename ${folder.name}`}
@@ -118,13 +165,56 @@ export function FolderNode({
       </summary>
 
       <div class="folder-content">
-        {folder.links.map((link, i) => (
-          <LinkRow
-            key={`${folder.id}-${i}`}
-            link={link}
-            onUpdate={(updated) => onUpdateLink(folder.id, i, updated)}
-            onRemove={() => onRemoveLink(folder.id, i)}
-          />
+        {folder.children.map((child, i) => (
+          <div
+            key={isFolder(child) ? child.id : `${folder.id}-link-${i}`}
+            class={`sortable-item${childDrop === i && childDrag !== i ? " drag-over" : ""}${childDrag === i ? " dragging" : ""}`}
+            draggable
+            onDragStart={(e) => {
+              e.stopPropagation();
+              setChildDrag(i);
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setChildDrop(i);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleChildDrop(i);
+            }}
+            onDragEnd={(e) => {
+              e.stopPropagation();
+              setChildDrag(null);
+              setChildDrop(null);
+            }}
+          >
+            {isFolder(child) ? (
+              <FolderNode
+                folder={child}
+                onAddFolder={onAddFolder}
+                onRenameFolder={onRenameFolder}
+                onRemoveFolder={onRemoveFolder}
+                onAddLink={onAddLink}
+                onUpdateLink={onUpdateLink}
+                onRemoveChild={onRemoveChild}
+                onMoveChild={onMoveChild}
+                onMoveUp={i > 0 ? () => onMoveChild(folder.id, i, i - 1) : undefined}
+                onMoveDown={i < total - 1 ? () => onMoveChild(folder.id, i, i + 1) : undefined}
+              />
+            ) : (
+              <LinkRow
+                link={child}
+                index={i}
+                total={total}
+                onUpdate={(updated) => onUpdateLink(folder.id, i, updated)}
+                onRemove={() => onRemoveChild(folder.id, i)}
+                onMoveUp={() => onMoveChild(folder.id, i, i - 1)}
+                onMoveDown={() => onMoveChild(folder.id, i, i + 1)}
+              />
+            )}
+          </div>
         ))}
 
         {addingLink && (
@@ -152,19 +242,6 @@ export function FolderNode({
             </button>
           </form>
         )}
-
-        {folder.folders.map((sub) => (
-          <FolderNode
-            key={sub.id}
-            folder={sub}
-            onAddFolder={onAddFolder}
-            onRenameFolder={onRenameFolder}
-            onRemoveFolder={onRemoveFolder}
-            onAddLink={onAddLink}
-            onUpdateLink={onUpdateLink}
-            onRemoveLink={onRemoveLink}
-          />
-        ))}
       </div>
     </details>
   );

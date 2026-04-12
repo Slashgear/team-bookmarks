@@ -1,13 +1,18 @@
 {
   "name": "@slashgear/team-bookmarks",
   "version": "0.2.3",
-  "private": true,
   "description": "A lightweight open source web app to manage and share team bookmarks via YAML files.",
   "license": "MIT",
+  "bin": {
+    "team-bookmarks": "./dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --experimental-strip-types scripts/generate-schema.ts && vite build && node scripts/compress.mjs && esbuild server/index.ts --bundle --platform=node --target=node22 --outfile=dist/server.js",
+    "build": "node --experimental-strip-types scripts/generate-schema.ts && vite build && node scripts/compress.mjs && esbuild server/index.ts --bundle --platform=node --target=node22 --outfile=dist/server.js && esbuild src/cli/index.ts --bundle --platform=node --target=node22 --outfile=dist/cli.js --banner:js='#!/usr/bin/env node'",
     "generate:schema": "node --experimental-strip-types scripts/generate-schema.ts",
     "build:analyze": "ANALYZE=true vite build",
     "preview": "node dist/server.js",
@@ -15,10 +20,11 @@
     "test:run": "vitest run",
     "lint": "oxlint ",
     "format": "oxfmt --ignore-path .oxfmtignore .",
+    "format:write": "oxfmt --ignore-path .oxfmtignore .",
     "format:check": "oxfmt --check --ignore-path .oxfmtignore .",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "changeset publish",
+    "release": "changeset publish --access public",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {

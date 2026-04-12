@@ -8,13 +8,12 @@ const SAMPLE: BookmarkFile = {
     {
       id: "1",
       name: "Dev Tools",
-      links: [{ label: "GitHub", url: "https://github.com" }],
-      folders: [
+      children: [
+        { label: "GitHub", url: "https://github.com" },
         {
           id: "2",
           name: "Monitoring",
-          links: [{ label: "Grafana", url: "https://grafana.com" }],
-          folders: [],
+          children: [{ label: "Grafana", url: "https://grafana.com" }],
         },
       ],
     },
@@ -54,6 +53,33 @@ describe("buildNetscape", () => {
     expect(devIdx).toBeLessThan(monIdx);
   });
 
+  it("preserves child order (link before subfolder)", () => {
+    const result = buildNetscape(SAMPLE);
+    const githubIdx = result.indexOf("GitHub");
+    const monIdx = result.indexOf("Monitoring");
+    expect(githubIdx).toBeLessThan(monIdx);
+  });
+
+  it("preserves child order (subfolder before link)", () => {
+    const file: BookmarkFile = {
+      name: "Test",
+      folders: [
+        {
+          id: "x",
+          name: "Parent",
+          children: [
+            { id: "y", name: "Sub", children: [] },
+            { label: "Link after folder", url: "https://example.com" },
+          ],
+        },
+      ],
+    };
+    const result = buildNetscape(file);
+    const subIdx = result.indexOf("Sub");
+    const linkIdx = result.indexOf("Link after folder");
+    expect(subIdx).toBeLessThan(linkIdx);
+  });
+
   it("escapes HTML special characters in labels", () => {
     const file: BookmarkFile = {
       name: "Team & Co",
@@ -61,8 +87,7 @@ describe("buildNetscape", () => {
         {
           id: "x",
           name: "<Scripts>",
-          links: [{ label: 'A "link"', url: "https://example.com" }],
-          folders: [],
+          children: [{ label: 'A "link"', url: "https://example.com" }],
         },
       ],
     };
@@ -90,8 +115,10 @@ describe("buildJson", () => {
     expect(result).not.toContain('"id"');
   });
 
-  it("preserves nested structure", () => {
+  it("preserves nested structure via children", () => {
     const parsed = JSON.parse(buildJson(SAMPLE));
-    expect(parsed.folders[0].folders[0].name).toBe("Monitoring");
+    const subfolder = parsed.folders[0].children[1];
+    expect(subfolder.name).toBe("Monitoring");
+    expect(subfolder.children[0].label).toBe("Grafana");
   });
 });

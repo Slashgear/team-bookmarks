@@ -3,11 +3,15 @@ import type { BookmarkLink } from "../types.ts";
 
 interface Props {
   link: BookmarkLink;
+  index: number;
+  total: number;
   onUpdate: (link: BookmarkLink) => void;
   onRemove: () => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
 }
 
-export function LinkRow({ link, onUpdate, onRemove }: Props) {
+export function LinkRow({ link, index, total, onUpdate, onRemove, onMoveUp, onMoveDown }: Props) {
   const [isEditing, setIsEditing] = useState(false);
   const [label, setLabel] = useState(link.label);
   const [url, setUrl] = useState(link.url);
@@ -58,10 +62,29 @@ export function LinkRow({ link, onUpdate, onRemove }: Props) {
 
   return (
     <div class="link-row">
+      <span class="drag-handle" aria-hidden="true">
+        ⠿
+      </span>
       <a href={link.url} target="_blank" rel="noopener noreferrer">
         {link.label}
       </a>
       <span class="link-actions">
+        <button
+          type="button"
+          aria-label={`Move ${link.label} up`}
+          disabled={index === 0}
+          onClick={onMoveUp}
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          aria-label={`Move ${link.label} down`}
+          disabled={index === total - 1}
+          onClick={onMoveDown}
+        >
+          ↓
+        </button>
         <button type="button" aria-label={`Edit ${link.label}`} onClick={() => setIsEditing(true)}>
           ✎
         </button>

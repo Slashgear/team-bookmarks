@@ -4,8 +4,10 @@ import type { BookmarkFile, BookmarkLink } from "../types.ts";
 import {
   addFolder,
   addLink,
+  moveChild,
+  moveFolder,
+  removeChild,
   removeFolder,
-  removeLink,
   renameFolder,
   updateLink,
 } from "../utils/tree.ts";
@@ -16,25 +18,22 @@ const EXAMPLE_FILE: BookmarkFile = {
     {
       id: crypto.randomUUID(),
       name: "⚡ My Creations",
-      links: [
+      children: [
         { label: "Blog", url: "https://blog.slashgear.dev" },
         { label: "Tools Galaxy", url: "https://blog.slashgear.dev/tools/" },
-      ],
-      folders: [
         {
           id: crypto.randomUUID(),
           name: "Team & Agile",
-          links: [
+          children: [
             { label: "poker-planning", url: "https://github.com/Slashgear/poker-planning" },
             { label: "git-kata", url: "https://github.com/Slashgear/git-kata" },
             { label: "roadmap-maker", url: "https://github.com/Slashgear/roadmap-maker" },
           ],
-          folders: [],
         },
         {
           id: crypto.randomUUID(),
           name: "CI & Quality",
-          links: [
+          children: [
             {
               label: "action-check-pr-title",
               url: "https://github.com/Slashgear/action-check-pr-title",
@@ -45,44 +44,39 @@ const EXAMPLE_FILE: BookmarkFile = {
               url: "https://github.com/Slashgear/gdpr-cookie-scanner",
             },
           ],
-          folders: [],
         },
         {
           id: crypto.randomUUID(),
           name: "Content",
-          links: [
+          children: [
             { label: "shortvid.io", url: "https://shortvid.io" },
             {
               label: "linkedin-carousel-gen",
               url: "https://github.com/Slashgear/linkedin-carousel-gen",
             },
           ],
-          folders: [],
         },
       ],
     },
     {
       id: crypto.randomUUID(),
       name: "🛸 Tools I Love",
-      links: [],
-      folders: [
+      children: [
         {
           id: crypto.randomUUID(),
           name: "AI & Coding",
-          links: [
+          children: [
             { label: "Opencode", url: "https://opencode.ai" },
             { label: "DevStral 2", url: "https://mistral.ai/news/devstral" },
           ],
-          folders: [],
         },
         {
           id: crypto.randomUUID(),
           name: "Productivity",
-          links: [
+          children: [
             { label: "Handy", url: "https://handy.computer/" },
             { label: "Remotion", url: "https://www.remotion.dev" },
           ],
-          folders: [],
         },
       ],
     },
@@ -145,17 +139,33 @@ export function useBookmarks() {
   );
 
   const doUpdateLink = useCallback(
-    (folderId: string, linkIndex: number, link: BookmarkLink) => {
+    (folderId: string, childIndex: number, link: BookmarkLink) => {
       if (!file) return;
-      setFile(updateLink(file, folderId, linkIndex, link));
+      setFile(updateLink(file, folderId, childIndex, link));
     },
     [file],
   );
 
-  const doRemoveLink = useCallback(
-    (folderId: string, linkIndex: number) => {
+  const doRemoveChild = useCallback(
+    (folderId: string, childIndex: number) => {
       if (!file) return;
-      setFile(removeLink(file, folderId, linkIndex));
+      setFile(removeChild(file, folderId, childIndex));
+    },
+    [file],
+  );
+
+  const doMoveChild = useCallback(
+    (folderId: string, from: number, to: number) => {
+      if (!file) return;
+      setFile(moveChild(file, folderId, from, to));
+    },
+    [file],
+  );
+
+  const doMoveFolder = useCallback(
+    (from: number, to: number) => {
+      if (!file) return;
+      setFile(moveFolder(file, from, to));
     },
     [file],
   );
@@ -171,6 +181,8 @@ export function useBookmarks() {
     removeFolder: doRemoveFolder,
     addLink: doAddLink,
     updateLink: doUpdateLink,
-    removeLink: doRemoveLink,
+    removeChild: doRemoveChild,
+    moveChild: doMoveChild,
+    moveFolder: doMoveFolder,
   };
 }

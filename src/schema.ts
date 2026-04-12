@@ -6,10 +6,12 @@ export const BookmarkLinkSchema = z.object({
   url: z.string(),
 });
 
+// Children are either links (have `label`) or folders (have `name`).
+// z.union tries each schema in order; link schema is first so objects with
+// `label` + `url` are matched before the folder schema is attempted.
 export const BookmarkFolderSchema: z.ZodType<Omit<BookmarkFolder, "id">> = z.object({
   name: z.string(),
-  links: z.array(BookmarkLinkSchema).default([]),
-  folders: z.lazy(() => z.array(BookmarkFolderSchema)).default([]),
+  children: z.lazy(() => z.array(z.union([BookmarkLinkSchema, BookmarkFolderSchema]))).default([]),
 });
 
 export const BookmarkFileSchema = z.object({
