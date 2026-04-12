@@ -1,5 +1,11 @@
 # @slashgear/team-bookmarks
 
+## 1.0.1
+
+### Patch Changes
+
+- 546fe82: Add keywords, author, homepage, repository and bugs fields to package.json for a richer npm page.
+
 ## 1.0.0
 
 ### Major Changes
