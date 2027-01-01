@@ -42,7 +42,7 @@
     "format:check": "oxfmt --check --ignore-path .oxfmtignore .",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "changeset publish --access public",
+    "release": "changeset publish",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
