@@ -1,5 +1,12 @@
 # @slashgear/team-bookmarks
 
+## 1.0.2
+
+### Patch Changes
+
+- d5a0791: Fix the CLI crashing at startup with `require is not defined in ES module scope`
+- 9256d21: Update dependencies to fix known security vulnerabilities
+
 ## 1.0.1
 
 ### Patch Changes
