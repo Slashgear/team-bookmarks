@@ -30,7 +30,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --experimental-strip-types scripts/generate-schema.ts && vite build && node scripts/compress.mjs && esbuild server/index.ts --bundle --platform=node --target=node22 --outfile=dist/server.js && esbuild src/cli/index.ts --bundle --platform=node --target=node22 --outfile=dist/cli.js --banner:js='#!/usr/bin/env node'",
+    "build": "node --experimental-strip-types scripts/generate-schema.ts && vite build && node scripts/compress.mjs && esbuild server/index.ts --bundle --platform=node --target=node22 --outfile=dist/server.js && esbuild src/cli/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/cli.js --banner:js='#!/usr/bin/env node'",
     "generate:schema": "node --experimental-strip-types scripts/generate-schema.ts",
     "build:analyze": "ANALYZE=true vite build",
     "preview": "node dist/server.js",

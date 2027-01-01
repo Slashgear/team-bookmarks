@@ -38,3 +38,9 @@ jobs:
 
       - name: Run tests
         run: pnpm test:run
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check that the CLI starts
+        run: node dist/cli.js --help
